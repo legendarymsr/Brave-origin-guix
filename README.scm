@@ -40,6 +40,35 @@
 ;;;
 ;;;   guix shell brave-origin-nightly -- brave-origin
 ;;;
+;;; On another distro (Guix as a package manager, no Guix System):
+;;;
+;;;   1. Install Guix.  Debian/Ubuntu:  sudo apt install guix
+;;;      Elsewhere, the script from the Guix manual:
+;;;        cd /tmp
+;;;        wget https://guix.gnu.org/guix-install.sh
+;;;        chmod +x guix-install.sh
+;;;        sudo ./guix-install.sh
+;;;   2. Add the channel (Step 0), then:
+;;;        guix pull
+;;;        GUIX_PROFILE="$HOME/.config/guix/current"
+;;;        . "$GUIX_PROFILE/etc/profile"
+;;;   3. Install and load your profile:
+;;;        guix install brave-origin-nightly glibc-locales
+;;;        GUIX_PROFILE="$HOME/.guix-profile"
+;;;        . "$GUIX_PROFILE/etc/profile"
+;;;        export GUIX_LOCPATH="$GUIX_PROFILE/lib/locale"
+;;;        brave-origin
+;;;      Log out and back in once so the app menu shows Brave Origin.
+;;;
+;;;   Sandbox: with no Guix System there is no setuid chrome-sandbox, so
+;;;   Brave Origin uses unprivileged user namespaces.  Ubuntu 23.10+ blocks
+;;;   them via AppArmor and the wrapper falls back to --no-sandbox.  Check:
+;;;        unshare --user true && echo ok
+;;;   If that fails on Ubuntu (loosens a system-wide hardening setting):
+;;;        echo 'kernel.apparmor_restrict_unprivileged_userns=0' \
+;;;          | sudo tee /etc/sysctl.d/60-userns.conf
+;;;        sudo sysctl --system
+;;;
 ;;; As a Guix System service (sets up the setuid chrome-sandbox automatically):
 ;;;
 ;;;   (use-modules (brave-origin services brave-origin))

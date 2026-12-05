@@ -79,6 +79,17 @@ advice, the EFF (https://www.eff.org) may be able to help.")
    (install
     . "guix install brave-origin-nightly")
 
+   (foreign-distro
+    . "On another distro, install Guix (Debian/Ubuntu: sudo apt install guix;\n\
+elsewhere: guix-install.sh from the Guix manual), add the channel, then:\n\
+\n\
+  guix pull\n\
+  guix install brave-origin-nightly glibc-locales\n\
+\n\
+Without Guix System the sandbox uses unprivileged user namespaces;\n\
+Ubuntu 23.10+ blocks them via AppArmor, so the wrapper falls back to\n\
+--no-sandbox unless kernel.apparmor_restrict_unprivileged_userns=0.")
+
    (just-brave-home
     . "(use-modules (brave-origin home services brave-origin))\n\
 (home-environment\n\

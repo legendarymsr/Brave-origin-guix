@@ -46,6 +46,58 @@ Try it directly without touching your channels file:
 guix time-machine -C README.scm -- shell brave-origin-nightly -- brave-origin
 ```
 
+### On another distro (Guix as a package manager)
+
+You don't need Guix System. Path A works on any distro once the Guix package manager is installed.
+
+1. Install Guix. On Debian or Ubuntu:
+
+```sh
+sudo apt install guix
+```
+
+On other distros, use the official install script from the [Guix manual](https://guix.gnu.org/manual/en/html_node/Binary-Installation.html):
+
+```sh
+cd /tmp
+wget https://guix.gnu.org/guix-install.sh
+chmod +x guix-install.sh
+sudo ./guix-install.sh
+```
+
+2. Add the channel to `~/.config/guix/channels.scm` (see above), then pull and load the new `guix`:
+
+```sh
+guix pull
+GUIX_PROFILE="$HOME/.config/guix/current"
+. "$GUIX_PROFILE/etc/profile"
+```
+
+3. Install Brave Origin and load your profile:
+
+```sh
+guix install brave-origin-nightly glibc-locales
+GUIX_PROFILE="$HOME/.guix-profile"
+. "$GUIX_PROFILE/etc/profile"
+export GUIX_LOCPATH="$GUIX_PROFILE/lib/locale"
+brave-origin
+```
+
+Log out and back in once so your desktop's app menu picks up the Brave Origin entry.
+
+**Sandbox:** without Guix System there is no setuid `chrome-sandbox`, so Brave Origin uses unprivileged user namespaces instead. Most distros allow them. Ubuntu 23.10 and later block them through AppArmor, and the wrapper then warns and starts with `--no-sandbox`. Check with:
+
+```sh
+unshare --user true && echo ok
+```
+
+If that fails on Ubuntu, this re-allows user namespaces for all programs (it loosens a system-wide hardening setting):
+
+```sh
+echo 'kernel.apparmor_restrict_unprivileged_userns=0' | sudo tee /etc/sysctl.d/60-userns.conf
+sudo sysctl --system
+```
+
 ### As a Guix System service
 
 Installs the browser and sets up the setuid `chrome-sandbox` automatically:
