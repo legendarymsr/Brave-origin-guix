@@ -228,8 +228,19 @@ if [ -z \"${CHROME_DEVEL_SANDBOX:-}\" ] && ! ~a --user true 2>/dev/null; then
   sandbox_flags=(--no-sandbox)
 fi
 
+# Chromium 140 and later ignore --ozone-platform-hint, and Chromium's own
+# automatic choice can still land on X11 in a Wayland session (for example
+# when XDG_SESSION_TYPE is not \"wayland\").  Choose Wayland ourselves when a
+# Wayland socket is advertised, so Wayland sessions without an X server work,
+# and leave X11 sessions on X11.  Arguments from the user come last, and
+# Chromium keeps the last --ozone-platform, so the user can override this.
+ozone_flags=()
+if [ -n \"${WAYLAND_DISPLAY:-}\" ] || [ -n \"${WAYLAND_SOCKET:-}\" ]; then
+  ozone_flags=(--ozone-platform=wayland)
+fi
+
 exec ~a \\
-  --ozone-platform-hint=auto --enable-features=WaylandWindowDecorations \\
+  \"${ozone_flags[@]}\" --enable-features=WaylandWindowDecorations \\
   \"${sandbox_flags[@]}\" \"$@\"
 "
                             bash data-dirs path
